@@ -1,0 +1,123 @@
+<%@ Page Title="Inventory" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="Stocks.aspx.cs" Inherits="Shop.Stocks" %>
+
+<asp:Content ID="InventoryContent" ContentPlaceHolderID="MainContent" runat="server">
+
+    <div class="container">
+
+        <h2>Inventory Management</h2>
+        <p>Manage your products and available stock.</p>
+
+        <div class="row">
+
+            <div class="col-md-6">
+
+                <div class="form-group">
+                    <asp:Label
+                        ID="LblItem"
+                        runat="server"
+                        Text="Product Name">
+                    </asp:Label>
+
+                    <asp:TextBox
+                        ID="TxtProduct"
+                        runat="server"
+                        CssClass="form-control"
+                        Placeholder="Enter product name">
+                    </asp:TextBox>
+                </div>
+
+                <br />
+
+                <div class="form-group">
+                    <asp:Label
+                        ID="LblUnit"
+                        runat="server"
+                        Text="Unit">
+                    </asp:Label>
+
+                    <asp:DropDownList
+                        ID="DdlUnit"
+                        runat="server"
+                        CssClass="form-control">
+                    </asp:DropDownList>
+                </div>
+
+                <br />
+
+                <div class="form-group">
+                    <asp:Label
+                        ID="LblPrice"
+                        runat="server"
+                        Text="Price">
+                    </asp:Label>
+
+                    <asp:TextBox
+                        ID="TxtPrice"
+                        runat="server"
+                        CssClass="form-control"
+                        Placeholder="Enter price"
+                        TextMode="Number"
+                        step="0.01">
+                    </asp:TextBox>
+                </div>
+
+                <br />
+
+                <div class="form-group">
+                    <asp:Label
+                        ID="LblQuantity"
+                        runat="server"
+                        Text="Stock Quantity">
+                    </asp:Label>
+
+                    <asp:TextBox
+                        ID="TxtStock"
+                        runat="server"
+                        CssClass="form-control"
+                        Placeholder="Enter stock quantity"
+                        TextMode="Number"
+                        step="1">
+                    </asp:TextBox>
+                </div>
+
+                <br />
+
+                <asp:Button
+                    ID="BtnCreate"
+                    runat="server"
+                    Text="Add Item"
+                    CssClass="btn btn-success"
+                    OnClick="BtnCreate_Click" />
+
+                <asp:Button
+                    ID="BtnRestock"
+                    runat="server"
+                    Text="Restock"
+                    CssClass="btn btn-primary"
+                    OnClick="BtnRestock_Click" />
+
+                <asp:Button
+                    ID="BtnUpdate"
+                    runat="server"
+                    Text="Update Item"
+                    CssClass="btn btn-warning"
+                    OnClick="BtnUpdate_Click" />
+
+            </div>
+
+        </div>
+
+        <br />
+
+        <h4>Current Inventory</h4>
+
+        <asp:GridView
+            ID="InventoryGrid"
+            runat="server"
+            AutoGenerateColumns="true"
+            CssClass="table table-bordered table-hover">
+        </asp:GridView>
+
+    </div>
+
+</asp:Content>

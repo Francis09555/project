@@ -1,0 +1,458 @@
+using System;
+using System.Data;
+using System.Web.UI;
+using System.Web.UI.WebControls;
+
+namespace Shop
+{
+    public partial class Stocks : BasePage
+    {
+        protected void Page_Load(object sender, EventArgs e)
+        {
+            if (!IsPostBack)
+            {
+                SetupUnits();
+                LoadInventory();
+            }
+        }
+
+        private void SetupUnits()
+        {
+            DdlUnit.Items.Clear();
+
+            DdlUnit.Items.Add(
+                new ListItem("Select Unit", "0")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Kilogram", "1")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Liter", "2")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Milliliter", "3")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Sack", "4")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Box", "5")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Piece", "6")
+            );
+
+            DdlUnit.Items.Add(
+                new ListItem("Pack", "7")
+            );
+        }
+
+        private void LoadInventory()
+        {
+            if (Session["Stocks"] == null)
+            {
+                DataTable inventory = new DataTable();
+
+                inventory.Columns.Add(
+                    "ID",
+                    typeof(string)
+                );
+
+                inventory.Columns.Add(
+                    "Item Description",
+                    typeof(string)
+                );
+
+                inventory.Columns.Add(
+                    "Unit Of Measure",
+                    typeof(string)
+                );
+
+                inventory.Columns.Add(
+                    "Price",
+                    typeof(string)
+                );
+
+                inventory.Columns.Add(
+                    "Stock On Hand",
+                    typeof(string)
+                );
+
+                Session["Stocks"] = inventory;
+            }
+
+            DataTable data =
+                (DataTable)Session["Stocks"];
+
+            InventoryGrid.DataSource = data;
+            InventoryGrid.DataBind();
+        }
+
+        protected void BtnCreate_Click(
+            object sender,
+            EventArgs e)
+        {
+            DataTable inventory =
+                (DataTable)Session["Stocks"];
+
+            string product =
+                TxtProduct.Text.Trim();
+
+            if (product == "")
+            {
+                Alert(
+                    "Error!",
+                    "Please enter a product name.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (DdlUnit.SelectedValue == "0")
+            {
+                Alert(
+                    "Error!",
+                    "Please select a unit.",
+                    "error"
+                );
+
+                return;
+            }
+
+            double price;
+            double quantity;
+
+            if (!double.TryParse(
+                TxtPrice.Text,
+                out price))
+            {
+                Alert(
+                    "Error!",
+                    "Please enter a valid price.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!double.TryParse(
+                TxtStock.Text,
+                out quantity))
+            {
+                Alert(
+                    "Error!",
+                    "Please enter a valid stock quantity.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (price < 0 || quantity < 0)
+            {
+                Alert(
+                    "Error!",
+                    "Price and stock cannot be negative.",
+                    "error"
+                );
+
+                return;
+            }
+
+            foreach (DataRow row in inventory.Rows)
+            {
+                if (row["Item Description"]
+                    .ToString()
+                    .Equals(
+                        product,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    Alert(
+                        "Error!",
+                        "This product already exists. Use Restock or Update Item.",
+                        "error"
+                    );
+
+                    return;
+                }
+            }
+
+            inventory.Rows.Add(
+                inventory.Rows.Count + 1,
+                product,
+                DdlUnit.SelectedItem.Text,
+                price.ToString("0.00"),
+                quantity.ToString("0")
+            );
+
+            Session["Stocks"] = inventory;
+
+            RefreshTable();
+            ClearForm();
+
+            Alert(
+                "Success!",
+                "New item added to inventory.",
+                "success"
+            );
+        }
+
+        protected void BtnRestock_Click(
+            object sender,
+            EventArgs e)
+        {
+            DataTable inventory =
+                (DataTable)Session["Stocks"];
+
+            string product =
+                TxtProduct.Text.Trim();
+
+            double amount;
+
+            if (product == "")
+            {
+                Alert(
+                    "Error!",
+                    "Please enter the product name.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (!double.TryParse(
+                TxtStock.Text,
+                out amount))
+            {
+                Alert(
+                    "Error!",
+                    "Please enter the amount of stock to add.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (amount <= 0)
+            {
+                Alert(
+                    "Error!",
+                    "Restock quantity must be greater than 0.",
+                    "error"
+                );
+
+                return;
+            }
+
+            foreach (DataRow row in inventory.Rows)
+            {
+                if (row["Item Description"]
+                    .ToString()
+                    .Equals(
+                        product,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    int current =
+                        Convert.ToInt32(
+                            row["Stock On Hand"]
+                        );
+
+                    int updated =
+                        current + Convert.ToInt32(amount);
+
+                    row["Stock On Hand"] =
+                        updated.ToString();
+
+                    Session["Stocks"] = inventory;
+
+                    RefreshTable();
+                    ClearForm();
+
+                    Alert(
+                        "Success!",
+                        "Inventory updated. New stock: " +
+                        updated,
+                        "success"
+                    );
+
+                    return;
+                }
+            }
+
+            Alert(
+                "Error!",
+                "Product was not found in the inventory.",
+                "error"
+            );
+        }
+
+        protected void BtnUpdate_Click(
+            object sender,
+            EventArgs e)
+        {
+            DataTable inventory =
+                (DataTable)Session["Stocks"];
+
+            string product =
+                TxtProduct.Text.Trim();
+
+            if (product == "")
+            {
+                Alert(
+                    "Error!",
+                    "Please enter the product name.",
+                    "error"
+                );
+
+                return;
+            }
+
+            foreach (DataRow row in inventory.Rows)
+            {
+                if (row["Item Description"]
+                    .ToString()
+                    .Equals(
+                        product,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    if (TxtPrice.Text.Trim() != "")
+                    {
+                        double newPrice;
+
+                        if (!double.TryParse(
+                            TxtPrice.Text,
+                            out newPrice))
+                        {
+                            Alert(
+                                "Error!",
+                                "Please enter a valid price.",
+                                "error"
+                            );
+
+                            return;
+                        }
+
+                        if (newPrice < 0)
+                        {
+                            Alert(
+                                "Error!",
+                                "Price cannot be negative.",
+                                "error"
+                            );
+
+                            return;
+                        }
+
+                        row["Price"] =
+                            newPrice.ToString("0.00");
+                    }
+
+                    if (TxtStock.Text.Trim() != "")
+                    {
+                        int newStock;
+
+                        if (!int.TryParse(
+                            TxtStock.Text,
+                            out newStock))
+                        {
+                            Alert(
+                                "Error!",
+                                "Stock must be a whole number.",
+                                "error"
+                            );
+
+                            return;
+                        }
+
+                        if (newStock < 0)
+                        {
+                            Alert(
+                                "Error!",
+                                "Stock cannot be negative.",
+                                "error"
+                            );
+
+                            return;
+                        }
+
+                        row["Stock On Hand"] =
+                            newStock.ToString();
+                    }
+
+                    if (DdlUnit.SelectedValue != "0")
+                    {
+                        row["Unit Of Measure"] =
+                            DdlUnit.SelectedItem.Text;
+                    }
+
+                    Session["Stocks"] = inventory;
+
+                    RefreshTable();
+                    ClearForm();
+
+                    Alert(
+                        "Success!",
+                        "Inventory information updated.",
+                        "success"
+                    );
+
+                    return;
+                }
+            }
+
+            Alert(
+                "Error!",
+                "Product was not found.",
+                "error"
+            );
+        }
+
+        private void RefreshTable()
+        {
+            DataTable inventory =
+                (DataTable)Session["Stocks"];
+
+            InventoryGrid.DataSource = inventory;
+            InventoryGrid.DataBind();
+        }
+
+        private void ClearForm()
+        {
+            TxtProduct.Text = "";
+            TxtPrice.Text = "";
+            TxtStock.Text = "";
+
+            DdlUnit.SelectedValue = "0";
+        }
+
+        private void Alert(
+            string title,
+            string message,
+            string icon)
+        {
+            string script =
+                "Swal.fire('" +
+                title +
+                "', '" +
+                message +
+                "', '" +
+                icon +
+                "');";
+
+            ScriptManager.RegisterStartupScript(
+                this,
+                GetType(),
+                "InventoryAlert",
+                script,
+                true
+            );
+        }
+    }
+}
